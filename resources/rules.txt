@@ -1,0 +1,9 @@
+- A player rolls two dice where each die has six faces in the usual way(values 1 through 6).
+- After the dice have come to rest the sum of the two upward faces is calculated.
+- The first roll/throw
+    - If the sum is 7 or 11 on the first throw the roller/player wins.
+    - If the sum is 2, 3 or 12 the roller/player loses, that is the house wins.
+    - If the sum is 4, 5, 6, 8, 9, or 10, that sum becomes the roller/player's 'point'.
+        - Continue rolling given the player's point
+        - Now the player must roll the 'point' total before rolling a 7 in order to win.
+        - If they roll a 7 before rolling the point value they got on the first roll the roller/player loses (the 'house' wins).
