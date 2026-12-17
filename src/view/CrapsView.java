@@ -14,9 +14,59 @@ import java.util.function.IntConsumer;
 
 public class CrapsView extends JFrame
 {
+    // files
     private static final String RULES_FILE_NAME = "rules.txt";
     private static final String ABOUT_FILE_NAME = "about.txt";
+
+    // betting
     private static final List<Integer> BET_PRESETS = List.of(1, 5, 10, 50, 100, 500);
+    private static final int PLACEHOLDER_BANK_AMOUNT = 1;
+
+    // text
+    private static final String WINDOW_TITLE = "Craps!";
+    private static final String BANK_LABEL_TEXT = "Bank";
+    private static final String BANK_FIELD_DEFAULT_TEXT = "$XXXX";
+    private static final String SET_BANK_BUTTON_TEXT = "Set Bank";
+    private static final String BET_LABEL_TEXT = "Bet";
+    private static final String BET_BUTTON_TEXT = "Add";
+    private static final String PLAY_AGAIN_BUTTON_TEXT = "Play again";
+    private static final String WIN_TOTALS_LABEL_TEXT = "Win totals";
+    private static final String PLAYER_LABEL_TEXT = "Player: ";
+    private static final String HOUSE_LABEL_TEXT = "House: ";
+    private static final String INITIAL_WIN_TOTAL_TEXT = "0";
+    private static final String INITIAL_POINT_TEXT = "Point: 0";
+    private static final String ROLL_BUTTON_TEXT = "Roll";
+    private static final String INITIAL_ROLL_RESULT_TEXT = "Rolled 7";
+
+    // menus
+    private static final String HELP_MENU_TEXT = "Help";
+    private static final int HELP_MENU_MNEMONIC = KeyEvent.VK_H;
+    private static final String ABOUT_MENU_ITEM_TEXT = "About";
+    private static final String ABOUT_DIALOG_TITLE = "Rules";
+    private static final String RULES_MENU_ITEM_TEXT = "Rules";
+    private static final String RULES_DIALOG_TITLE = "About";
+    private static final String GAME_MENU_TEXT = "Game";
+    private static final int GAME_MENU_MNEMONIC = KeyEvent.VK_G;
+    private static final String START_MENU_ITEM_TEXT = "Start";
+    private static final int START_MENU_ITEM_MNEMONIC = KeyEvent.VK_E;
+    private static final String RESET_MENU_ITEM_TEXT = "Reset Session";
+    private static final String EXIT_MENU_ITEM_TEXT = "Exit";
+
+    // layout
+    private static final int INITIAL_FRAME_WIDTH = 800;
+    private static final int INITIAL_FRAME_HEIGHT = 800;
+    private static final int MAIN_PADDING_VERTICAL = 15;
+    private static final int MAIN_PADDING_HORIZONTAL = 25;
+    private static final int LEFT_PANEL_STRUT_HEIGHT = 8;
+    private static final int BET_BUTTON_PREFERRED_WIDTH = 20;
+    private static final int WIN_TOTAL_FIELD_WIDTH = 32;
+    private static final int CENTER_PANEL_GAP = 8;
+    private static final int CENTER_PANEL_PADDING_VERTICAL = 0;
+    private static final int CENTER_PANEL_PADDING_HORIZONTAL = 16;
+    private static final int DRAW_PANEL_WIDTH = 320;
+    private static final int DRAW_PANEL_HEIGHT = 320;
+    private static final int ROLL_BUTTON_WIDTH = 256;
+    private static final Font ROLL_RESULT_FONT = new Font(Font.DIALOG, Font.PLAIN, 32);
 
     private final String myRulesText;
     private final String myAboutText;
@@ -43,9 +93,9 @@ public class CrapsView extends JFrame
 
         // i dislike jswing
 
-        setTitle("Craps!");
+        setTitle(WINDOW_TITLE);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        setSize(800, 800);
+        setSize(INITIAL_FRAME_WIDTH, INITIAL_FRAME_HEIGHT);
 
         JPanel mainPanel = new JPanel(new BorderLayout());
         // menu code
@@ -62,7 +112,9 @@ public class CrapsView extends JFrame
         mainPanel.add(leftPanel, BorderLayout.WEST);
         mainPanel.add(centerPanel, BorderLayout.CENTER);
         mainPanel.add(rightPanel, BorderLayout.EAST);
-        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 25, 15, 25));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(
+                MAIN_PADDING_VERTICAL, MAIN_PADDING_HORIZONTAL,
+                MAIN_PADDING_VERTICAL, MAIN_PADDING_HORIZONTAL));
 
         add(mainPanel);
         pack();
@@ -73,19 +125,19 @@ public class CrapsView extends JFrame
     {
         JPanel leftPanel = new JPanel();
         leftPanel.setLayout(new BoxLayout(leftPanel, BoxLayout.Y_AXIS));
-        JLabel bankLabel = new JLabel("Bank");
+        JLabel bankLabel = new JLabel(BANK_LABEL_TEXT);
         bankLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         leftPanel.add(bankLabel);
         {
-            myBankField = new JTextField("$XXXX");
+            myBankField = new JTextField(BANK_FIELD_DEFAULT_TEXT);
             myBankField.setMaximumSize(new Dimension(Integer.MAX_VALUE, myBankField.getPreferredSize().height));
             leftPanel.add(myBankField);
-            mySetBankButton = new JButton("Set Bank");
+            mySetBankButton = new JButton(SET_BANK_BUTTON_TEXT);
             leftPanel.add(mySetBankButton);
         }
         leftPanel.add(Box.createGlue());
         {
-            JLabel betLabel = new JLabel("Bet");
+            JLabel betLabel = new JLabel(BET_LABEL_TEXT);
             betLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
             leftPanel.add(betLabel);
         }
@@ -105,16 +157,16 @@ public class CrapsView extends JFrame
                 myBetField.setText(Integer.toString(dollars.myAmount()));
             });
             leftPanel.add(comboBox);
-            leftPanel.add(Box.createVerticalStrut(8));
-            myBetButton = new JButton("Add");
+            leftPanel.add(Box.createVerticalStrut(LEFT_PANEL_STRUT_HEIGHT));
+            myBetButton = new JButton(BET_BUTTON_TEXT);
             myBetButton.setPreferredSize(
-                    new Dimension(20, myBetButton.getPreferredSize().height)
+                    new Dimension(BET_BUTTON_PREFERRED_WIDTH, myBetButton.getPreferredSize().height)
             );
             leftPanel.add(myBetButton);
-            leftPanel.add(Box.createVerticalStrut(8));
+            leftPanel.add(Box.createVerticalStrut(LEFT_PANEL_STRUT_HEIGHT));
         }
         leftPanel.add(Box.createGlue());
-        myPlayAgainButton = new JButton("Play again");
+        myPlayAgainButton = new JButton(PLAY_AGAIN_BUTTON_TEXT);
         leftPanel.add(myPlayAgainButton);
         alignChildren(leftPanel, Component.LEFT_ALIGNMENT);
 
@@ -125,21 +177,21 @@ public class CrapsView extends JFrame
     {
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
-        rightPanel.add(new JLabel("Win totals"));
+        rightPanel.add(new JLabel(WIN_TOTALS_LABEL_TEXT));
         JPanel playerRow = new JPanel();
-        playerRow.add(new JLabel("Player: "));
-        JTextField playerTextField = new JTextField("0");
+        playerRow.add(new JLabel(PLAYER_LABEL_TEXT));
+        JTextField playerTextField = new JTextField(INITIAL_WIN_TOTAL_TEXT);
         playerTextField.setEditable(false);
-        playerTextField.setPreferredSize(new Dimension(32,
+        playerTextField.setPreferredSize(new Dimension(WIN_TOTAL_FIELD_WIDTH,
                 playerTextField.getPreferredSize().height)
         );
         playerRow.add(playerTextField);
         rightPanel.add(playerRow);
         JPanel houseRow = new JPanel();
-        houseRow.add(new JLabel("House: "));
-        JTextField houseTextField = new JTextField("0");
+        houseRow.add(new JLabel(HOUSE_LABEL_TEXT));
+        JTextField houseTextField = new JTextField(INITIAL_WIN_TOTAL_TEXT);
         houseTextField.setEditable(false);
-        houseTextField.setPreferredSize(new Dimension(32,
+        houseTextField.setPreferredSize(new Dimension(WIN_TOTAL_FIELD_WIDTH,
                 houseTextField.getPreferredSize().height)
         );
         houseRow.add(houseTextField);
@@ -151,32 +203,34 @@ public class CrapsView extends JFrame
 
     private JPanel createCenterPanel()
     {
-        JPanel centerPanel = new JPanel(new BorderLayout(8, 8));
-        JLabel pointLabel = new JLabel("Point: 0");
+        JPanel centerPanel = new JPanel(new BorderLayout(CENTER_PANEL_GAP, CENTER_PANEL_GAP));
+        JLabel pointLabel = new JLabel(INITIAL_POINT_TEXT);
         JPanel pointWrapper = new JPanel();
         pointWrapper.add(pointLabel);
         centerPanel.add(pointWrapper, BorderLayout.NORTH);
 
         JPanel drawPanel = new JPanel(new GridBagLayout());
         drawPanel.setBorder(BorderFactory.createBevelBorder(BevelBorder.LOWERED));
-        drawPanel.setPreferredSize(new Dimension(320, 320));
+        drawPanel.setPreferredSize(new Dimension(DRAW_PANEL_WIDTH, DRAW_PANEL_HEIGHT));
         drawPanel.add(dicePresentation(drawPanel), new GridBagConstraints());
         centerPanel.add(drawPanel, BorderLayout.CENTER);
-        myRollButton = new JButton("Roll");
+        myRollButton = new JButton(ROLL_BUTTON_TEXT);
         JPanel wrapper = new JPanel();
-        myRollButton.setPreferredSize(new Dimension(256, myRollButton.getPreferredSize().height));
+        myRollButton.setPreferredSize(new Dimension(ROLL_BUTTON_WIDTH, myRollButton.getPreferredSize().height));
         wrapper.add(myRollButton);
         centerPanel.add(wrapper, BorderLayout.SOUTH);
 
-        centerPanel.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
+        centerPanel.setBorder(BorderFactory.createEmptyBorder(
+                CENTER_PANEL_PADDING_VERTICAL, CENTER_PANEL_PADDING_HORIZONTAL,
+                CENTER_PANEL_PADDING_VERTICAL, CENTER_PANEL_PADDING_HORIZONTAL));
         return centerPanel;
     }
 
     private JPanel dicePresentation(JPanel drawPanel)
     {
         drawPanel.removeAll();
-        JLabel rollResultLabel = new JLabel("Rolled 7");
-        rollResultLabel.setFont(new Font("Dialog", Font.PLAIN, 32));
+        JLabel rollResultLabel = new JLabel(INITIAL_ROLL_RESULT_TEXT);
+        rollResultLabel.setFont(ROLL_RESULT_FONT);
         JPanel resultWrapper = new JPanel();
         resultWrapper.add(rollResultLabel);
 
@@ -185,24 +239,24 @@ public class CrapsView extends JFrame
 
     private JMenu createAboutMenu(Component theParent)
     {
-        var helpMenu = new JMenu("Help");
-        helpMenu.setMnemonic(KeyEvent.VK_H);
+        var helpMenu = new JMenu(HELP_MENU_TEXT);
+        helpMenu.setMnemonic(HELP_MENU_MNEMONIC);
 
-        var aboutMenuItem = new JMenuItem("About");
+        var aboutMenuItem = new JMenuItem(ABOUT_MENU_ITEM_TEXT);
         aboutMenuItem.addActionListener(_ ->
         {
             JOptionPane.showMessageDialog(theParent,
                     myAboutText,
-                    "Rules",
+                    ABOUT_DIALOG_TITLE,
                     JOptionPane.INFORMATION_MESSAGE);
         });
 
-        var rulesMenuItem = new JMenuItem("Rules");
+        var rulesMenuItem = new JMenuItem(RULES_MENU_ITEM_TEXT);
         rulesMenuItem.addActionListener(_ ->
         {
             JOptionPane.showMessageDialog(theParent,
                     myRulesText,
-                    "About",
+                    RULES_DIALOG_TITLE,
                     JOptionPane.INFORMATION_MESSAGE);
         });
 
@@ -214,17 +268,17 @@ public class CrapsView extends JFrame
 
     private JMenu createGameMenu(Component theParent)
     {
-        var gameMenu = new JMenu("Game");
-        gameMenu.setMnemonic(KeyEvent.VK_G);
+        var gameMenu = new JMenu(GAME_MENU_TEXT);
+        gameMenu.setMnemonic(GAME_MENU_MNEMONIC);
 
 
-        myStartMenuItem = new JMenuItem("Start");
-        myStartMenuItem.setMnemonic(KeyEvent.VK_E);
+        myStartMenuItem = new JMenuItem(START_MENU_ITEM_TEXT);
+        myStartMenuItem.setMnemonic(START_MENU_ITEM_MNEMONIC);
 
-        myResetMenuItem = new JMenuItem("Reset Session");
+        myResetMenuItem = new JMenuItem(RESET_MENU_ITEM_TEXT);
 
 
-        var exitMenuItem = new JMenuItem("Exit");
+        var exitMenuItem = new JMenuItem(EXIT_MENU_ITEM_TEXT);
 
         gameMenu.add(myStartMenuItem);
         gameMenu.add(myResetMenuItem);
@@ -279,7 +333,7 @@ public class CrapsView extends JFrame
     public void addSetBankListener(IntConsumer theConsumer)
     {
         mySetBankButton.addActionListener(_ -> {
-            theConsumer.accept(1);
+            theConsumer.accept(PLACEHOLDER_BANK_AMOUNT); // TODO MAKE NOT PLACEHOLDER
         });
     }
 
