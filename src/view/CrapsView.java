@@ -10,20 +10,33 @@ import java.awt.event.KeyEvent;
 import java.io.FileNotFoundException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 public class CrapsView extends JFrame
 {
+    private static final String RULES_FILE_NAME = "rules.txt";
+    private static final String ABOUT_FILE_NAME = "about.txt";
+    private static final List<Integer> BET_PRESETS = List.of(1, 5, 10, 50, 100, 500);
+
     private final String myRulesText;
     private final String myAboutText;
+
+    private JMenuItem myStartMenuItem;
+    private JMenuItem myResetMenuItem;
+    private JButton myRollButton;
+    private JButton myPlayAgainButton;
+    private JButton mySetBankButton;
+    private JTextField myBankField;
+    private JButton myBetButton;
+    private JTextField myBetField;
 
     public CrapsView()
     {
         try
         {
-            myRulesText = TextLoader.read("rules.txt");
-            myAboutText = TextLoader.read("about.txt");
-        }
-        catch (FileNotFoundException e)
+            myRulesText = TextLoader.read(RULES_FILE_NAME);
+            myAboutText = TextLoader.read(ABOUT_FILE_NAME);
+        } catch (FileNotFoundException e)
         {
             throw new RuntimeException(e);
         }
@@ -64,40 +77,45 @@ public class CrapsView extends JFrame
         bankLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         leftPanel.add(bankLabel);
         {
-            JTextField textField = new JTextField("$XXXX");
-            textField.setMaximumSize(new Dimension(Integer.MAX_VALUE, textField.getPreferredSize().height));
-            leftPanel.add(textField);
-            JButton setBankButton = new JButton("Set Bank");
-            leftPanel.add(setBankButton);
+            myBankField = new JTextField("$XXXX");
+            myBankField.setMaximumSize(new Dimension(Integer.MAX_VALUE, myBankField.getPreferredSize().height));
+            leftPanel.add(myBankField);
+            mySetBankButton = new JButton("Set Bank");
+            leftPanel.add(mySetBankButton);
         }
         leftPanel.add(Box.createGlue());
         {
             JLabel betLabel = new JLabel("Bet");
             betLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
             leftPanel.add(betLabel);
-            JTextField betField = new JTextField("$XXXX");
-            betField.setMaximumSize(new Dimension(Integer.MAX_VALUE, betField.getPreferredSize().height));
-            leftPanel.add(betField);
         }
         {
+            myBetField = new JTextField(BET_PRESETS.getFirst().toString());
+            myBetField.setMaximumSize(new Dimension(Integer.MAX_VALUE, myBetField.getPreferredSize().height));
+            leftPanel.add(myBetField);
             JComboBox<UsDollar> comboBox = new JComboBox<>();
             comboBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, comboBox.getPreferredSize().height));
-            List<Integer> optionsList = List.of(1, 5, 10, 50, 100, 500);
-            for(Integer option : optionsList)
+
+            for (Integer option : BET_PRESETS)
             {
                 comboBox.addItem(new UsDollar(option));
             }
+            comboBox.addItemListener(event -> {
+                UsDollar dollars = (UsDollar)event.getItem();
+                myBetField.setText(Integer.toString(dollars.myAmount()));
+            });
             leftPanel.add(comboBox);
             leftPanel.add(Box.createVerticalStrut(8));
-            JButton addButton = new JButton("Add");
-            addButton.setPreferredSize(
-                    new Dimension(20, addButton.getPreferredSize().height)
+            myBetButton = new JButton("Add");
+            myBetButton.setPreferredSize(
+                    new Dimension(20, myBetButton.getPreferredSize().height)
             );
-            leftPanel.add(addButton);
+            leftPanel.add(myBetButton);
             leftPanel.add(Box.createVerticalStrut(8));
         }
         leftPanel.add(Box.createGlue());
-        leftPanel.add(new JButton("Play again"));
+        myPlayAgainButton = new JButton("Play again");
+        leftPanel.add(myPlayAgainButton);
         alignChildren(leftPanel, Component.LEFT_ALIGNMENT);
 
         return leftPanel;
@@ -144,10 +162,10 @@ public class CrapsView extends JFrame
         drawPanel.setPreferredSize(new Dimension(320, 320));
         drawPanel.add(dicePresentation(drawPanel), new GridBagConstraints());
         centerPanel.add(drawPanel, BorderLayout.CENTER);
-        JButton rollButton = new JButton("Roll");
+        myRollButton = new JButton("Roll");
         JPanel wrapper = new JPanel();
-        rollButton.setPreferredSize(new Dimension(256, rollButton.getPreferredSize().height));
-        wrapper.add(rollButton);
+        myRollButton.setPreferredSize(new Dimension(256, myRollButton.getPreferredSize().height));
+        wrapper.add(myRollButton);
         centerPanel.add(wrapper, BorderLayout.SOUTH);
 
         centerPanel.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
@@ -171,7 +189,8 @@ public class CrapsView extends JFrame
         helpMenu.setMnemonic(KeyEvent.VK_H);
 
         var aboutMenuItem = new JMenuItem("About");
-        aboutMenuItem.addActionListener(_ -> {
+        aboutMenuItem.addActionListener(_ ->
+        {
             JOptionPane.showMessageDialog(theParent,
                     myAboutText,
                     "Rules",
@@ -179,7 +198,8 @@ public class CrapsView extends JFrame
         });
 
         var rulesMenuItem = new JMenuItem("Rules");
-        rulesMenuItem.addActionListener(_ -> {
+        rulesMenuItem.addActionListener(_ ->
+        {
             JOptionPane.showMessageDialog(theParent,
                     myRulesText,
                     "About",
@@ -198,17 +218,16 @@ public class CrapsView extends JFrame
         gameMenu.setMnemonic(KeyEvent.VK_G);
 
 
-        var startMenuItem = new JMenuItem("Start");
-        startMenuItem.setMnemonic(KeyEvent.VK_E);
-        startMenuItem.setToolTipText("Item1 tooltip");
-        startMenuItem.addActionListener(event -> System.out.println("Ran event!"));
+        myStartMenuItem = new JMenuItem("Start");
+        myStartMenuItem.setMnemonic(KeyEvent.VK_E);
 
-        var resetMenuItem = new JMenuItem("Reset Session");
+        myResetMenuItem = new JMenuItem("Reset Session");
+
 
         var exitMenuItem = new JMenuItem("Exit");
 
-        gameMenu.add(startMenuItem);
-        gameMenu.add(resetMenuItem);
+        gameMenu.add(myStartMenuItem);
+        gameMenu.add(myResetMenuItem);
         gameMenu.add(exitMenuItem);
 
         return gameMenu;
@@ -227,5 +246,47 @@ public class CrapsView extends JFrame
                 .forEach(j -> ((JComponent) j).setAlignmentX(
                         theAlignment)
                 );
+    }
+
+    public void addStartItemListener(Runnable theRunnable)
+    {
+        myStartMenuItem.addActionListener(event -> {
+            theRunnable.run();
+        });
+    }
+
+    public void addResetListener(Runnable theRunnable)
+    {
+        myResetMenuItem.addActionListener(event -> {
+            theRunnable.run();
+        });
+    }
+
+    public void addRollListener(Runnable theRunnable)
+    {
+        myRollButton.addActionListener(_ -> {
+            theRunnable.run();
+        });
+    }
+
+    public void addPlayAgainListener(Runnable theRunnable)
+    {
+        myPlayAgainButton.addActionListener(_ -> {
+            theRunnable.run();
+        });
+    }
+
+    public void addSetBankListener(IntConsumer theConsumer)
+    {
+        mySetBankButton.addActionListener(_ -> {
+            theConsumer.accept(1);
+        });
+    }
+
+    public void addBetListener(IntConsumer theConsumer)
+    {
+        myBetButton.addActionListener(_ -> {
+            theConsumer.accept(Integer.parseInt(myBetField.getText()));
+        });
     }
 }
