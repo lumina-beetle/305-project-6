@@ -12,12 +12,22 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-
+/**
+ * Tests for {@link Dice}, using rigged dice so rolls are predictable.
+ *
+ * @author Sergio Mijares
+ * @version Winter 2026
+ */
 class DiceTest
 {
+    /** The number of sides on each test die. */
     final static int DICE_SIZE = 6;
+    /** Three dice that always roll 4, 3, and 6. */
     List<Dice> myRiggedDice;
 
+    /**
+     * Creates three dice that always roll 4, 3, and 6.
+     */
     @BeforeEach
     void setUp()
     {
@@ -32,6 +42,9 @@ class DiceTest
         myRiggedDice = List.of(dice1, dice2, dice3);
     }
 
+    /**
+     * Tests that a die returns whatever value its generator gives it.
+     */
     @Test
     void hitAllSidesText()
     {
@@ -44,6 +57,9 @@ class DiceTest
         }
     }
 
+    /**
+     * Tests that rolling all the dice returns the sum of their faces.
+     */
     @Test
     void rollAllTest()
     {
@@ -54,6 +70,9 @@ class DiceTest
         );
     }
 
+    /**
+     * Tests that each die's last roll is reported in order.
+     */
     @Test
     void diceValuesAsArrayListTest()
     {

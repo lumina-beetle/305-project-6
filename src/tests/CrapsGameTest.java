@@ -1,3 +1,7 @@
+/*
+ * TCSS 305 = Assignment 6: Craps!
+ */
+
 package tests;
 
 import model.Actor;
@@ -12,11 +16,23 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Tests for {@link CrapsGame}, using rigged dice so the outcome of each
+ * round is known ahead of time.
+ *
+ * @author Sergio Mijares
+ * @version Winter 2026
+ */
 class CrapsGameTest
 {
+    /** The number of sides on each test die. */
     private static final int DICE_SIZE = 6;
+    /** A game whose dice always roll 1 and 4. */
     CrapsGame myGame;
 
+    /**
+     * Creates a game whose dice always roll 1 and 4.
+     */
     @BeforeEach
     void setUp()
     {
@@ -30,6 +46,9 @@ class CrapsGameTest
         myGame.setDice(List.of(dice1, dice2));
     }
 
+    /**
+     * Tests setting and getting the player's bank.
+     */
     @Test
     void bankTests()
     {
@@ -41,6 +60,9 @@ class CrapsGameTest
         assertEquals(2845, otherGame.getBankHeld());
     }
 
+    /**
+     * Tests setting a bet directly and moving a bet out of the bank.
+     */
     @Test
     void betTests()
     {
@@ -57,6 +79,9 @@ class CrapsGameTest
         assertEquals(300, adjustGame.getBet());
     }
 
+    /**
+     * Tests that rolling the dice returns the sum of both faces.
+     */
     @Test
     void diceRollTest()
     {
@@ -66,6 +91,9 @@ class CrapsGameTest
         );
     }
 
+    /**
+     * Tests that the player wins on a come-out roll of 7.
+     */
     @Test
     void winOnSevenTest()
     {
@@ -79,9 +107,12 @@ class CrapsGameTest
         game.playRound();
         int win = game.getNumberOfWins(Actor.PLAYER);
 
-        assertTrue(win == 1, "Player did not win when they should've!");
+        assertEquals(1, win, "Player did not win when they should've!");
     }
 
+    /**
+     * Tests that the player wins on a come-out roll of 11.
+     */
     @Test
     void winOnElevenTest()
     {
@@ -95,9 +126,12 @@ class CrapsGameTest
         game.playRound();
         int win = game.getNumberOfWins(Actor.PLAYER);
 
-        assertTrue(win == 1, "Player did not win when they should've!");
+        assertEquals(1, win, "Player did not win when they should've!");
     }
 
+    /**
+     * Tests that the house wins on a come-out roll of 2.
+     */
     @Test
     void loseOnTwoTest()
     {
@@ -111,9 +145,12 @@ class CrapsGameTest
         game.playRound();
         int loss = game.getNumberOfWins(Actor.HOUSE);
 
-        assertTrue(loss == 1, "Player did not lose when they should've!");
+        assertEquals(1, loss, "Player did not lose when they should've!");
     }
 
+    /**
+     * Tests that the house wins on a come-out roll of 3.
+     */
     @Test
     void loseOnThreeTest()
     {
@@ -127,9 +164,12 @@ class CrapsGameTest
         game.playRound();
         int loss = game.getNumberOfWins(Actor.HOUSE);
 
-        assertTrue(loss == 1, "Player did not lose when they should've!");
+        assertEquals(1, loss, "Player did not lose when they should've!");
     }
 
+    /**
+     * Tests that the house wins on a come-out roll of 12.
+     */
     @Test
     void loseOnTwelveTest()
     {
@@ -143,9 +183,12 @@ class CrapsGameTest
         game.playRound();
         int loss = game.getNumberOfWins(Actor.HOUSE);
 
-        assertTrue(loss == 1, "Player did not lose when they should've!");
+        assertEquals(1, loss, "Player did not lose when they should've!");
     }
 
+    /**
+     * Tests that a come-out roll of 8 sets the point to 8.
+     */
     @Test
     void pointGetsGivenTest()
     {
@@ -156,7 +199,6 @@ class CrapsGameTest
         );
 
         AtomicInteger point = new AtomicInteger();
-        int win = game.getNumberOfWins(Actor.PLAYER);
         game.addPropertyChangeListener(
                 GameProperties.POINT_UPDATED,
                 event ->
@@ -168,6 +210,10 @@ class CrapsGameTest
         assertEquals(8, point.get(), "Point did not match expected!");
     }
 
+    /**
+     * Tests that the player wins and the point is cleared when the point is
+     * rolled again.
+     */
     @Test
     void enterPointWinOnPointTest()
     {
@@ -192,6 +238,10 @@ class CrapsGameTest
         assertEquals(1, win, "Player did not win when they should've!");
     }
 
+    /**
+     * Tests that the house wins and the point is cleared when a 7 is rolled
+     * after the point is set.
+     */
     @Test
     void enterPointLoseOnSevenTest()
     {

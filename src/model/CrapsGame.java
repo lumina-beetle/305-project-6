@@ -32,7 +32,7 @@ public class CrapsGame
     private final PropertyChangeSupport myPcs = new PropertyChangeSupport(this);
 
     /** The dice rolled each round. */
-    private List<Dice> myGameDice = new ArrayList<>();
+    final private List<Dice> myGameDice = new ArrayList<>();
 
     /** The money the player has that is not being bet. */
     private int myBankHeld;
@@ -96,13 +96,12 @@ public class CrapsGame
      * enough money, nothing changes.
      *
      * @param theNewBet the amount to add to the bet
-     * @return true if the bet was added, false if the bank could not cover it
      */
-    public boolean adjustBetFromBank(int theNewBet)
+    public void adjustBetFromBank(int theNewBet)
     {
         if(myBankHeld - theNewBet < 0)
         {
-            return false;
+            return;
         }
 
         int oldBet = myBet;
@@ -110,7 +109,6 @@ public class CrapsGame
         setBankHeld(myBankHeld - theNewBet);
 
         myPcs.firePropertyChange(GameProperties.BET_ADJUSTED, oldBet, myBet);
-        return true;
     }
 
     /**

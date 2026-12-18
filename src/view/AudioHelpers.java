@@ -9,8 +9,21 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 
+/**
+ * Helpers for playing sound effects from the {@code resources/audio} folder.
+ *
+ * @author Sergio Mijares
+ * @version Winter 2026
+ */
 public class AudioHelpers
 {
+    /**
+     * Plays a sound file without blocking. The clip and its stream are closed
+     * once playback stops. Problems loading or playing the file are printed
+     * rather than thrown, so a missing sound never stops the game.
+     *
+     * @param theFileName the name of a file in {@code resources/audio}
+     */
     static void playSound(String theFileName)
     {
         String path = "resources/audio/" + theFileName;
