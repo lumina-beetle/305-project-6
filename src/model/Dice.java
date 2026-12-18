@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 public class Dice
 {
     private final RandomGenerator myRandom;
-    private int mySize;
+    final private int mySize;
     private int myLastResult;
 
     public Dice(int theSize, RandomGenerator theRandom)

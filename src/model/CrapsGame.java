@@ -10,7 +10,7 @@ public class CrapsGame
 {
     public static final Set<Integer> FIRST_ROUND_PLAYER_WIN_NUMBERS = Set.of(7, 11);
     public static final Set<Integer> FIRST_ROUND_HOUSE_WIN_NUMBERS = Set.of(2, 3, 12);
-    public static final int SECOND_ROUND_HOUSE_WINNING_NUMBER = 11;
+    public static final int SECOND_ROUND_HOUSE_WINNING_NUMBER = 7;
 
     private final PropertyChangeSupport myPcs = new PropertyChangeSupport(this);
     private List<Dice> myGameDice = new ArrayList<>();
@@ -84,11 +84,11 @@ public class CrapsGame
         {
             if (FIRST_ROUND_PLAYER_WIN_NUMBERS.contains(sum))
             {
-                actorWins(Actor.HOUSE);
+                actorWins(Actor.PLAYER);
                 return;
             } else if (FIRST_ROUND_HOUSE_WIN_NUMBERS.contains(sum))
             {
-                actorWins(Actor.PLAYER);
+                actorWins(Actor.HOUSE);
                 return;
             }
 
@@ -146,8 +146,6 @@ public class CrapsGame
         }
         else
         {
-            setBankHeld(myBankHeld - (myBet * 2));
-
             myHouseWins++;
             newWins = myHouseWins;
         }
@@ -176,7 +174,24 @@ public class CrapsGame
 
     public void reset()
     {
-        
+        setBankHeld(0);
+        myPlayerWins = 0;
+        myHouseWins = 0;
+
+        setWins(0, 0);
+        setPoint(0);
+        setBet(0);
+    }
+
+    private void setWins(int theHouseWins, int thePlayerWins)
+    {
+        myHouseWins = theHouseWins;
+        myPlayerWins = thePlayerWins;
+
+        List<Integer> wins = List.of(theHouseWins, thePlayerWins);
+        myPcs.firePropertyChange(GameProperties.WIN_TOTALS_CHANGED,
+                null,
+                wins);
     }
 
     public int getBet()

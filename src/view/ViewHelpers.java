@@ -30,7 +30,6 @@ public class ViewHelpers
 
     public static void validateIntTextField(JTextField theField)
     {
-        String original = theField.getText();
         try
         {
             parseTextfieldInt(theField);
@@ -50,9 +49,7 @@ public class ViewHelpers
     public static void keepIntFieldsValidated(JTextField theField)
     {
         ViewHelpers.validateIntTextField(theField);
-        theField.addActionListener(event -> {
-                ViewHelpers.validateIntTextField(theField);
-        });
+        theField.addActionListener(_ -> ViewHelpers.validateIntTextField(theField));
 
         theField.addFocusListener(new FocusAdapter()
         {

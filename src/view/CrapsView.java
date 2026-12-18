@@ -21,7 +21,6 @@ public class CrapsView extends JFrame
 
     // betting
     private static final List<Integer> BET_PRESETS = List.of(1, 5, 10, 50, 100, 500);
-    private static final int PLACEHOLDER_BANK_AMOUNT = 1;
 
     // text
     private static final String WINDOW_TITLE = "Craps!";
@@ -38,10 +37,8 @@ public class CrapsView extends JFrame
     // menus
     private static final String HELP_MENU_TEXT = "Help";
     private static final int HELP_MENU_MNEMONIC = KeyEvent.VK_H;
-    private static final String ABOUT_MENU_ITEM_TEXT = "About";
-    private static final String ABOUT_DIALOG_TITLE = "Rules";
-    private static final String RULES_MENU_ITEM_TEXT = "Rules";
-    private static final String RULES_DIALOG_TITLE = "About";
+    private static final String ABOUT_STRING = "About";
+    private static final String RULES_STRING = "Rules";
     private static final String GAME_MENU_TEXT = "Game";
     private static final int GAME_MENU_MNEMONIC = KeyEvent.VK_G;
     private static final String START_MENU_ITEM_TEXT = "Start";
@@ -101,8 +98,8 @@ public class CrapsView extends JFrame
         JPanel mainPanel = new JPanel(new BorderLayout());
         // menu code
         var menuBar = new JMenuBar();
-        menuBar.add(createGameMenu(mainPanel));
-        menuBar.add(createAboutMenu(mainPanel));
+        menuBar.add(createGameMenu());
+        menuBar.add(createHelpMenu(mainPanel));
         setJMenuBar(menuBar);
 
         // main panels
@@ -215,7 +212,7 @@ public class CrapsView extends JFrame
     private JPanel createCenterPanel()
     {
         JPanel centerPanel = new JPanel(new BorderLayout(CENTER_PANEL_GAP, CENTER_PANEL_GAP));
-        myPointLabel = new JLabel("0");
+        myPointLabel = new JLabel("Point: 0");
         JPanel pointWrapper = new JPanel();
         pointWrapper.add(myPointLabel);
         centerPanel.add(pointWrapper, BorderLayout.NORTH);
@@ -258,28 +255,24 @@ public class CrapsView extends JFrame
         return resultWrapper;
     }
 
-    private JMenu createAboutMenu(Component theParent)
+    private JMenu createHelpMenu(Component theParent)
     {
         var helpMenu = new JMenu(HELP_MENU_TEXT);
         helpMenu.setMnemonic(HELP_MENU_MNEMONIC);
 
-        var aboutMenuItem = new JMenuItem(ABOUT_MENU_ITEM_TEXT);
+        var aboutMenuItem = new JMenuItem(ABOUT_STRING);
         aboutMenuItem.addActionListener(_ ->
-        {
-            JOptionPane.showMessageDialog(theParent,
-                    myAboutText,
-                    ABOUT_DIALOG_TITLE,
-                    JOptionPane.INFORMATION_MESSAGE);
-        });
+                JOptionPane.showMessageDialog(theParent,
+                        myAboutText,
+                        ABOUT_STRING,
+                        JOptionPane.INFORMATION_MESSAGE));
 
-        var rulesMenuItem = new JMenuItem(RULES_MENU_ITEM_TEXT);
+        var rulesMenuItem = new JMenuItem(RULES_STRING);
         rulesMenuItem.addActionListener(_ ->
-        {
-            JOptionPane.showMessageDialog(theParent,
-                    myRulesText,
-                    RULES_DIALOG_TITLE,
-                    JOptionPane.INFORMATION_MESSAGE);
-        });
+                JOptionPane.showMessageDialog(theParent,
+                        myRulesText,
+                        RULES_STRING,
+                        JOptionPane.INFORMATION_MESSAGE));
 
         helpMenu.add(aboutMenuItem);
         helpMenu.add(rulesMenuItem);
@@ -287,7 +280,7 @@ public class CrapsView extends JFrame
         return helpMenu;
     }
 
-    private JMenu createGameMenu(Component theParent)
+    private JMenu createGameMenu()
     {
         var gameMenu = new JMenu(GAME_MENU_TEXT);
         gameMenu.setMnemonic(GAME_MENU_MNEMONIC);
@@ -299,7 +292,7 @@ public class CrapsView extends JFrame
 
 
         var exitMenuItem = new JMenuItem(EXIT_MENU_ITEM_TEXT);
-        exitMenuItem.addActionListener(event ->
+        exitMenuItem.addActionListener(_ ->
         {
             int result = JOptionPane.showConfirmDialog(null,
                     "Are you sure?",
@@ -328,44 +321,38 @@ public class CrapsView extends JFrame
     // all the listeners for the controller to hook into
     public void addStartItemListener(Runnable theRunnable)
     {
-        myStartMenuItem.addActionListener(event -> {
-            theRunnable.run();
-        });
+        myStartMenuItem.addActionListener(_ ->
+                theRunnable.run());
     }
 
     public void addResetListener(Runnable theRunnable)
     {
-        myResetMenuItem.addActionListener(event -> {
-            theRunnable.run();
-        });
+        myResetMenuItem.addActionListener(_ ->
+                theRunnable.run());
     }
 
     public void addRollListener(Runnable theRunnable)
     {
-        myRollButton.addActionListener(_ -> {
-            theRunnable.run();
-        });
+        myRollButton.addActionListener(_ ->
+                theRunnable.run());
     }
 
     public void addPlayAgainListener(Runnable theRunnable)
     {
-        myPlayAgainButton.addActionListener(_ -> {
-            theRunnable.run();
-        });
+        myPlayAgainButton.addActionListener(_ ->
+                theRunnable.run());
     }
 
     public void addSetBankListener(IntConsumer theConsumer)
     {
-        mySetBankButton.addActionListener(_ -> {
-            theConsumer.accept((Integer.parseInt(myBankField.getText())));
-        });
+        mySetBankButton.addActionListener(_ ->
+                theConsumer.accept((Integer.parseInt(myBankField.getText()))));
     }
 
     public void addBetListener(IntConsumer theConsumer)
     {
-        myBetButton.addActionListener(_ -> {
-            theConsumer.accept(((UsDollar)myBetOptions.getSelectedItem()).myAmount());
-        });
+        myBetButton.addActionListener(_ ->
+                theConsumer.accept(((UsDollar)myBetOptions.getSelectedItem()).myAmount()));
     }
 
     public void setBank(PropertyChangeEvent theEvent)
@@ -406,7 +393,7 @@ public class CrapsView extends JFrame
                 JOptionPane.ERROR_MESSAGE);
     }
 
-    public void actorWon(Actor theWinner, int newValue)
+    public void actorWon(Actor theWinner, int theNewValue)
     {
         JOptionPane.showMessageDialog(
                 this,
@@ -415,11 +402,11 @@ public class CrapsView extends JFrame
 
         if(theWinner == Actor.PLAYER)
         {
-            myPlayerWinTotalField.setText(Integer.toString(newValue));
+            myPlayerWinTotalField.setText(Integer.toString(theNewValue));
         }
         else
         {
-            myHouseWinTotalField.setText(Integer.toString(newValue));
+            myHouseWinTotalField.setText(Integer.toString(theNewValue));
         }
 
         myRollButton.setEnabled(false);
@@ -444,7 +431,7 @@ public class CrapsView extends JFrame
         myPlayAgainButton.setEnabled(false);
     }
 
-    public void gameOver(PropertyChangeEvent propertyChangeEvent)
+    public void gameOver(PropertyChangeEvent propertyChangeEvent, Runnable theResetMethod)
     {
         int result = JOptionPane.showConfirmDialog(this,
                 """
@@ -456,5 +443,31 @@ public class CrapsView extends JFrame
 
         if(result == 1)
             dispose();
+
+        else
+            theResetMethod.run();
+    }
+
+    public void updateWinTotals(PropertyChangeEvent theEvent)
+    {
+        @SuppressWarnings("unchecked")
+        List<Integer> list = (List<Integer>) theEvent.getNewValue();
+
+        myHouseWinTotalField.setText(Integer.toString(list.get(0)));
+        myPlayerWinTotalField.setText(Integer.toString(list.get(1)));
+    }
+
+    public void setToDefaultState()
+    {
+        myRollButton.setEnabled(false);
+        myPlayAgainButton.setEnabled(false);
+        myBetButton.setEnabled(false);
+        myBetOptions.setEnabled(false);
+
+        mySetBankButton.setEnabled(true);
+        myBankField.setEditable(true);
+        myDicePanel.removeAll();
+        myDicePanel.revalidate();
+        myDicePanel.repaint();
     }
 }

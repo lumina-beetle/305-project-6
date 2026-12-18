@@ -36,9 +36,15 @@ public class CrapsController
         myView.addBetListener(amount -> {
             myGame.tryAdjustBet(amount);
         });
-        myView.addResetListener(myGame::reset);
+        myView.addResetListener(this::reset);
 
         wireGameListeners();
+    }
+
+    private void reset()
+    {
+        myGame.reset();
+        myView.setToDefaultState();
     }
 
     private void setBankHeld(int theAmount)
@@ -81,7 +87,11 @@ public class CrapsController
         );
         myGame.addPropertyChangeListener(
                 GameProperties.GAME_OVER,
-                myView::gameOver
+                event -> myView.gameOver(event, myGame::reset)
+        );
+        myGame.addPropertyChangeListener(
+                GameProperties.WIN_TOTALS_CHANGED,
+                myView::updateWinTotals
         );
     }
 
