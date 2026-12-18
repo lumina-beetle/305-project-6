@@ -1,3 +1,7 @@
+/*
+ * TCSS 305 = Assignment 6: Craps!
+ */
+
 package controller;
 
 import model.Actor;
@@ -10,21 +14,43 @@ import javax.swing.*;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Connects the craps game to its window. Turns user actions in the view into
+ * calls on the game, and game events into updates on the view.
+ *
+ * @author Sergio Mijares
+ * @version Winter 2026
+ */
 public class CrapsController
 {
+    /** The number of sides on each die. */
     private static final int NUMBER_OF_DICE_SIDES = 6;
 
+    /** The game being played. */
     private CrapsGame myGame;
+
+    /** The window showing the game. */
     private CrapsView myView;
+
+    /** The source of randomness shared by the dice. */
     private Random myRandom;
 
 
+    /**
+     * Creates a controller with a new game. A view must be given with
+     * {@link #assignView(CrapsView)} before the game can be played.
+     */
     public CrapsController()
     {
         myRandom = new Random();
         myGame = new CrapsGame();
     }
 
+    /**
+     * Connects a view to the game in both directions.
+     *
+     * @param theView the window to control
+     */
     public void assignView(CrapsView theView)
     {
         myView = theView;
@@ -41,12 +67,21 @@ public class CrapsController
         wireGameListeners();
     }
 
+    /**
+     * Starts a new session in both the game and the view.
+     */
     private void reset()
     {
         myGame.reset();
         myView.setToDefaultState();
     }
 
+    /**
+     * Sets the player's bank and locks the bank controls. Shows an error
+     * instead if the amount is not positive.
+     *
+     * @param theAmount the bank the player entered
+     */
     private void setBankHeld(int theAmount)
     {
         if(theAmount <= 0)
@@ -59,6 +94,9 @@ public class CrapsController
         myView.disableBank();
     }
 
+    /**
+     * Subscribes the view to every game event it displays.
+     */
     private void wireGameListeners()
     {
         myGame.addPropertyChangeListener(
@@ -95,6 +133,10 @@ public class CrapsController
         );
     }
 
+    /**
+     * Starts the game if a bank and a bet are set. Gives the game two new
+     * dice and enables rolling. Shows an error instead if either is missing.
+     */
     public void tryStartGame()
     {
         if(myGame.getBankHeld() <= 0)
@@ -119,12 +161,21 @@ public class CrapsController
         myView.runStart();
     }
 
+    /**
+     * Clears the bet and lets the player bet on another round.
+     */
     public void playAgain()
     {
         myGame.setBet(0);
         myView.playAnotherRound();
     }
 
+    /**
+     * Does nothing yet. Bets are currently placed through
+     * {@link CrapsGame#tryAdjustBet(int)} from the view's bet listener.
+     *
+     * @param theAmountToAdd the amount to add to the bet
+     */
     public void bet(int theAmountToAdd)
     {
 
