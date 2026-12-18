@@ -212,7 +212,7 @@ public class CrapsGame
      *
      * @return the sum of the dice
      */
-    private int rollDice()
+    public int rollDice()
     {
         List<Integer> previous = Dice.getDiceValuesAsArrayList(myGameDice);
         int sum = Dice.rollAll(myGameDice);

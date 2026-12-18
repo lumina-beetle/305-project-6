@@ -519,6 +519,7 @@ public class CrapsView extends JFrame
                 list
         ));
 
+        AudioHelpers.playSound("dice_roll.wav");
         myDicePanel.revalidate();
         myDicePanel.repaint();
     }
@@ -561,12 +562,15 @@ public class CrapsView extends JFrame
      */
     public void actorWon(Actor theWinner, int theNewValue)
     {
+        boolean playerWon = theWinner == Actor.PLAYER;
+        String soundToPlay = playerWon ? "victory.wav" : "bwomp.wav";
+        AudioHelpers.playSound(soundToPlay);
         JOptionPane.showMessageDialog(
                 this,
                 theWinner.toString() + " wins!"
         );
 
-        if(theWinner == Actor.PLAYER)
+        if(playerWon)
         {
             myPlayerWinTotalField.setText(Integer.toString(theNewValue));
         }
