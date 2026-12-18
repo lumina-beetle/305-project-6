@@ -1,5 +1,6 @@
 package view;
 
+import model.Actor;
 import model.TextLoader;
 import model.UsDollar;
 
@@ -7,8 +8,8 @@ import javax.swing.*;
 import javax.swing.border.BevelBorder;
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.beans.PropertyChangeEvent;
 import java.io.FileNotFoundException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntConsumer;
 
@@ -25,18 +26,14 @@ public class CrapsView extends JFrame
     // text
     private static final String WINDOW_TITLE = "Craps!";
     private static final String BANK_LABEL_TEXT = "Bank";
-    private static final String BANK_FIELD_DEFAULT_TEXT = "$XXXX";
     private static final String SET_BANK_BUTTON_TEXT = "Set Bank";
     private static final String BET_LABEL_TEXT = "Bet";
-    private static final String BET_BUTTON_TEXT = "Add";
+    private static final String BET_BUTTON_TEXT = "Add to bet";
     private static final String PLAY_AGAIN_BUTTON_TEXT = "Play again";
     private static final String WIN_TOTALS_LABEL_TEXT = "Win totals";
     private static final String PLAYER_LABEL_TEXT = "Player: ";
     private static final String HOUSE_LABEL_TEXT = "House: ";
-    private static final String INITIAL_WIN_TOTAL_TEXT = "0";
-    private static final String INITIAL_POINT_TEXT = "Point: 0";
     private static final String ROLL_BUTTON_TEXT = "Roll";
-    private static final String INITIAL_ROLL_RESULT_TEXT = "Rolled 7";
 
     // menus
     private static final String HELP_MENU_TEXT = "Help";
@@ -48,7 +45,6 @@ public class CrapsView extends JFrame
     private static final String GAME_MENU_TEXT = "Game";
     private static final int GAME_MENU_MNEMONIC = KeyEvent.VK_G;
     private static final String START_MENU_ITEM_TEXT = "Start";
-    private static final int START_MENU_ITEM_MNEMONIC = KeyEvent.VK_E;
     private static final String RESET_MENU_ITEM_TEXT = "Reset Session";
     private static final String EXIT_MENU_ITEM_TEXT = "Exit";
 
@@ -58,7 +54,7 @@ public class CrapsView extends JFrame
     private static final int MAIN_PADDING_VERTICAL = 15;
     private static final int MAIN_PADDING_HORIZONTAL = 25;
     private static final int LEFT_PANEL_STRUT_HEIGHT = 8;
-    private static final int BET_BUTTON_PREFERRED_WIDTH = 20;
+    private static final int LEFT_PANEL_BUTTONS_MIN_WIDTH = 32;
     private static final int WIN_TOTAL_FIELD_WIDTH = 32;
     private static final int CENTER_PANEL_GAP = 8;
     private static final int CENTER_PANEL_PADDING_VERTICAL = 0;
@@ -73,12 +69,17 @@ public class CrapsView extends JFrame
 
     private JMenuItem myStartMenuItem;
     private JMenuItem myResetMenuItem;
+    private JLabel myPointLabel;
+    private JPanel myDicePanel;
     private JButton myRollButton;
     private JButton myPlayAgainButton;
     private JButton mySetBankButton;
     private JTextField myBankField;
     private JButton myBetButton;
     private JTextField myBetField;
+    private JComboBox<UsDollar> myBetOptions;
+    private JTextField myPlayerWinTotalField;
+    private JTextField myHouseWinTotalField;
 
     public CrapsView()
     {
@@ -129,10 +130,15 @@ public class CrapsView extends JFrame
         bankLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         leftPanel.add(bankLabel);
         {
-            myBankField = new JTextField(BANK_FIELD_DEFAULT_TEXT);
+            myBankField = new JTextField("0");
+            ViewHelpers.keepIntFieldsValidated(myBankField);
             myBankField.setMaximumSize(new Dimension(Integer.MAX_VALUE, myBankField.getPreferredSize().height));
             leftPanel.add(myBankField);
             mySetBankButton = new JButton(SET_BANK_BUTTON_TEXT);
+            mySetBankButton.setMaximumSize(new Dimension(
+                    Integer.MAX_VALUE,
+                    mySetBankButton.getPreferredSize().height
+            ));
             leftPanel.add(mySetBankButton);
         }
         leftPanel.add(Box.createGlue());
@@ -142,33 +148,38 @@ public class CrapsView extends JFrame
             leftPanel.add(betLabel);
         }
         {
-            myBetField = new JTextField(BET_PRESETS.getFirst().toString());
+            myBetField = new JTextField("0");
+            ViewHelpers.keepIntFieldsValidated(myBetField);
             myBetField.setMaximumSize(new Dimension(Integer.MAX_VALUE, myBetField.getPreferredSize().height));
+            myBetField.setEditable(false);
             leftPanel.add(myBetField);
             JComboBox<UsDollar> comboBox = new JComboBox<>();
+            comboBox.setEnabled(false);
             comboBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, comboBox.getPreferredSize().height));
 
             for (Integer option : BET_PRESETS)
             {
                 comboBox.addItem(new UsDollar(option));
             }
-            comboBox.addItemListener(event -> {
-                UsDollar dollars = (UsDollar)event.getItem();
-                myBetField.setText(Integer.toString(dollars.myAmount()));
-            });
+            myBetOptions = comboBox;
             leftPanel.add(comboBox);
             leftPanel.add(Box.createVerticalStrut(LEFT_PANEL_STRUT_HEIGHT));
             myBetButton = new JButton(BET_BUTTON_TEXT);
-            myBetButton.setPreferredSize(
-                    new Dimension(BET_BUTTON_PREFERRED_WIDTH, myBetButton.getPreferredSize().height)
+            myBetButton.setEnabled(false);
+            myBetButton.setMinimumSize(
+                    new Dimension(
+                            LEFT_PANEL_BUTTONS_MIN_WIDTH,
+                            myBetButton.getPreferredSize().height
+                    )
             );
             leftPanel.add(myBetButton);
             leftPanel.add(Box.createVerticalStrut(LEFT_PANEL_STRUT_HEIGHT));
         }
         leftPanel.add(Box.createGlue());
         myPlayAgainButton = new JButton(PLAY_AGAIN_BUTTON_TEXT);
+        myPlayAgainButton.setEnabled(false);
         leftPanel.add(myPlayAgainButton);
-        alignChildren(leftPanel, Component.LEFT_ALIGNMENT);
+        ViewHelpers.alignChildren(leftPanel, Component.LEFT_ALIGNMENT);
 
         return leftPanel;
     }
@@ -180,23 +191,23 @@ public class CrapsView extends JFrame
         rightPanel.add(new JLabel(WIN_TOTALS_LABEL_TEXT));
         JPanel playerRow = new JPanel();
         playerRow.add(new JLabel(PLAYER_LABEL_TEXT));
-        JTextField playerTextField = new JTextField(INITIAL_WIN_TOTAL_TEXT);
-        playerTextField.setEditable(false);
-        playerTextField.setPreferredSize(new Dimension(WIN_TOTAL_FIELD_WIDTH,
-                playerTextField.getPreferredSize().height)
+        myPlayerWinTotalField = new JTextField("0");
+        myPlayerWinTotalField.setEditable(false);
+        myPlayerWinTotalField.setPreferredSize(new Dimension(WIN_TOTAL_FIELD_WIDTH,
+                myPlayerWinTotalField.getPreferredSize().height)
         );
-        playerRow.add(playerTextField);
+        playerRow.add(myPlayerWinTotalField);
         rightPanel.add(playerRow);
         JPanel houseRow = new JPanel();
         houseRow.add(new JLabel(HOUSE_LABEL_TEXT));
-        JTextField houseTextField = new JTextField(INITIAL_WIN_TOTAL_TEXT);
-        houseTextField.setEditable(false);
-        houseTextField.setPreferredSize(new Dimension(WIN_TOTAL_FIELD_WIDTH,
-                houseTextField.getPreferredSize().height)
+        myHouseWinTotalField = new JTextField("0");
+        myHouseWinTotalField.setEditable(false);
+        myHouseWinTotalField.setPreferredSize(new Dimension(WIN_TOTAL_FIELD_WIDTH,
+                myHouseWinTotalField.getPreferredSize().height)
         );
-        houseRow.add(houseTextField);
+        houseRow.add(myHouseWinTotalField);
         rightPanel.add(houseRow);
-        alignChildren(rightPanel, Component.LEFT_ALIGNMENT);
+        ViewHelpers.alignChildren(rightPanel, Component.LEFT_ALIGNMENT);
 
         return rightPanel;
     }
@@ -204,17 +215,22 @@ public class CrapsView extends JFrame
     private JPanel createCenterPanel()
     {
         JPanel centerPanel = new JPanel(new BorderLayout(CENTER_PANEL_GAP, CENTER_PANEL_GAP));
-        JLabel pointLabel = new JLabel(INITIAL_POINT_TEXT);
+        myPointLabel = new JLabel("0");
         JPanel pointWrapper = new JPanel();
-        pointWrapper.add(pointLabel);
+        pointWrapper.add(myPointLabel);
         centerPanel.add(pointWrapper, BorderLayout.NORTH);
 
         JPanel drawPanel = new JPanel(new GridBagLayout());
         drawPanel.setBorder(BorderFactory.createBevelBorder(BevelBorder.LOWERED));
         drawPanel.setPreferredSize(new Dimension(DRAW_PANEL_WIDTH, DRAW_PANEL_HEIGHT));
-        drawPanel.add(dicePresentation(drawPanel), new GridBagConstraints());
+//        drawPanel.add(
+//                dicePresentation(drawPanel, List.of(1, 2)),
+//                new GridBagConstraints()
+//        );
+        myDicePanel = drawPanel;
         centerPanel.add(drawPanel, BorderLayout.CENTER);
         myRollButton = new JButton(ROLL_BUTTON_TEXT);
+        myRollButton.setEnabled(false);
         JPanel wrapper = new JPanel();
         myRollButton.setPreferredSize(new Dimension(ROLL_BUTTON_WIDTH, myRollButton.getPreferredSize().height));
         wrapper.add(myRollButton);
@@ -226,13 +242,18 @@ public class CrapsView extends JFrame
         return centerPanel;
     }
 
-    private JPanel dicePresentation(JPanel drawPanel)
+    private JPanel dicePresentation(JPanel drawPanel, List<Integer> theNewDiceValues)
     {
         drawPanel.removeAll();
-        JLabel rollResultLabel = new JLabel(INITIAL_ROLL_RESULT_TEXT);
-        rollResultLabel.setFont(ROLL_RESULT_FONT);
         JPanel resultWrapper = new JPanel();
-        resultWrapper.add(rollResultLabel);
+        resultWrapper.setLayout(new BoxLayout(resultWrapper, BoxLayout.Y_AXIS));
+        for(int value : theNewDiceValues)
+        {
+            JLabel rollResultLabel = new JLabel("Rolled " + value);
+            rollResultLabel.setFont(ROLL_RESULT_FONT);
+            resultWrapper.add(rollResultLabel);
+            resultWrapper.add(Box.createGlue());
+        }
 
         return resultWrapper;
     }
@@ -273,12 +294,23 @@ public class CrapsView extends JFrame
 
 
         myStartMenuItem = new JMenuItem(START_MENU_ITEM_TEXT);
-        myStartMenuItem.setMnemonic(START_MENU_ITEM_MNEMONIC);
 
         myResetMenuItem = new JMenuItem(RESET_MENU_ITEM_TEXT);
 
 
         var exitMenuItem = new JMenuItem(EXIT_MENU_ITEM_TEXT);
+        exitMenuItem.addActionListener(event ->
+        {
+            int result = JOptionPane.showConfirmDialog(null,
+                    "Are you sure?",
+                    "Exit",
+                    JOptionPane.YES_NO_OPTION);
+
+            if(result == 0)
+            {
+                dispose();
+            }
+        });
 
         gameMenu.add(myStartMenuItem);
         gameMenu.add(myResetMenuItem);
@@ -287,21 +319,13 @@ public class CrapsView extends JFrame
         return gameMenu;
     }
 
-    private void alignChildren(JComponent theParent, float theAlignment)
+    public void toggleBetSection(boolean theToggle)
     {
-        // align every component that allows it to the given alignment of the parent
-        // did you know that set alignment doesn't actually align a component inside
-        // a container but defines which point on a component lines up with the others
-        // and, because of it, it means that if all the components are NOT of the same
-        // alignment then it just decides to misalign itself for fun
-        // do you hate jswing too? we can't be friends if you don't
-        Arrays.stream(theParent.getComponents())
-                .filter(c -> c instanceof JComponent) //
-                .forEach(j -> ((JComponent) j).setAlignmentX(
-                        theAlignment)
-                );
+        myBetButton.setEnabled(theToggle);
+        myBetOptions.setEnabled(theToggle);
     }
 
+    // all the listeners for the controller to hook into
     public void addStartItemListener(Runnable theRunnable)
     {
         myStartMenuItem.addActionListener(event -> {
@@ -333,14 +357,104 @@ public class CrapsView extends JFrame
     public void addSetBankListener(IntConsumer theConsumer)
     {
         mySetBankButton.addActionListener(_ -> {
-            theConsumer.accept(PLACEHOLDER_BANK_AMOUNT); // TODO MAKE NOT PLACEHOLDER
+            theConsumer.accept((Integer.parseInt(myBankField.getText())));
         });
     }
 
     public void addBetListener(IntConsumer theConsumer)
     {
         myBetButton.addActionListener(_ -> {
-            theConsumer.accept(Integer.parseInt(myBetField.getText()));
+            theConsumer.accept(((UsDollar)myBetOptions.getSelectedItem()).myAmount());
         });
+    }
+
+    public void setBank(PropertyChangeEvent theEvent)
+    {
+        myBankField.setText(theEvent.getNewValue().toString());
+    }
+
+    public void updateDiceView(PropertyChangeEvent theEvent)
+    {
+        // fine right now, probably
+        @SuppressWarnings("unchecked")
+        List<Integer> list = (List<Integer>) theEvent.getNewValue();
+
+        myDicePanel.add(dicePresentation(
+                myDicePanel,
+                list
+        ));
+
+        myDicePanel.revalidate();
+        myDicePanel.repaint();
+    }
+    public void updateBet(PropertyChangeEvent propertyChangeEvent)
+    {
+        myBetField.setText(propertyChangeEvent.getNewValue().toString());
+    }
+
+    public void runStart()
+    {
+        toggleBetSection(false);
+        myRollButton.setEnabled(true);
+    }
+
+    public void showError(String theMessage)
+    {
+        JOptionPane.showMessageDialog(this,
+                theMessage,
+                "Oops!",
+                JOptionPane.ERROR_MESSAGE);
+    }
+
+    public void actorWon(Actor theWinner, int newValue)
+    {
+        JOptionPane.showMessageDialog(
+                this,
+                theWinner.toString() + " wins!"
+        );
+
+        if(theWinner == Actor.PLAYER)
+        {
+            myPlayerWinTotalField.setText(Integer.toString(newValue));
+        }
+        else
+        {
+            myHouseWinTotalField.setText(Integer.toString(newValue));
+        }
+
+        myRollButton.setEnabled(false);
+        myPlayAgainButton.setEnabled(true);
+    }
+
+    public void updatePoint(PropertyChangeEvent propertyChangeEvent)
+    {
+        myPointLabel.setText("Point: " + (int)propertyChangeEvent.getNewValue());
+    }
+
+    public void disableBank()
+    {
+        myBankField.setEditable(false);
+        mySetBankButton.setEnabled(false);
+        toggleBetSection(true);
+    }
+
+    public void playAnotherRound()
+    {
+        toggleBetSection(true);
+        myPlayAgainButton.setEnabled(false);
+    }
+
+    public void gameOver(PropertyChangeEvent propertyChangeEvent)
+    {
+        int result = JOptionPane.showConfirmDialog(this,
+                """
+                Game over! Would you like to start a new session?
+                Saying 'no' will close the game.
+                """,
+                "Game Over!",
+                JOptionPane.YES_NO_OPTION);
+
+        if(result == 1)
+            dispose();
     }
 }

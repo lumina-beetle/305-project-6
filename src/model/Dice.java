@@ -1,7 +1,8 @@
 package model;
 
-import java.util.Random;
+import java.util.List;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 
 public class Dice
 {
@@ -19,5 +20,23 @@ public class Dice
     {
         myLastResult = myRandom.nextInt(mySize) + 1;
         return myLastResult;
+    }
+
+    public static int rollAll(List<Dice> theListOfDice)
+    {
+        int sum = 0;
+        for(Dice dice : theListOfDice)
+        {
+            sum += dice.roll();
+        }
+
+        return sum;
+    }
+
+    public static List<Integer> getDiceValuesAsArrayList(List<Dice> theListOfDice)
+    {
+        return theListOfDice.stream()
+                .map(d -> d.myLastResult)
+                .collect(Collectors.toList());
     }
 }
