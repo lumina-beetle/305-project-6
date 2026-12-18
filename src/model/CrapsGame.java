@@ -98,7 +98,7 @@ public class CrapsGame
      * @param theNewBet the amount to add to the bet
      * @return true if the bet was added, false if the bank could not cover it
      */
-    public boolean tryAdjustBet(int theNewBet)
+    public boolean adjustBetFromBank(int theNewBet)
     {
         if(myBankHeld - theNewBet < 0)
         {
@@ -186,8 +186,8 @@ public class CrapsGame
                 return;
 
             Actor winningActor = sum == myCurrentPoint ? Actor.PLAYER : Actor.HOUSE;
-            actorWins(winningActor);
             setPoint(0);
+            actorWins(winningActor);
         }
 
     }
@@ -195,11 +195,11 @@ public class CrapsGame
     /**
      * Sets the point and fires {@link GameProperties#POINT_UPDATED}.
      *
-     * @param sum the new point, or 0 to clear it
+     * @param thePoint the new point, or 0 to clear it
      */
-    private void setPoint(int sum)
+    private void setPoint(int thePoint)
     {
-        myCurrentPoint = sum;
+        myCurrentPoint = thePoint;
         myPcs.firePropertyChange(
                 GameProperties.POINT_UPDATED,
                 null,
@@ -323,4 +323,13 @@ public class CrapsGame
         return myBet;
     }
 
+    /**
+     * Gets the number of wins from either the player or the house.
+     * @param theActorToGet the actor to get the wins of
+     * @return the wins of the provided actor
+     */
+    public int getNumberOfWins(Actor theActorToGet)
+    {
+        return theActorToGet == Actor.PLAYER ? myPlayerWins : myHouseWins;
+    }
 }

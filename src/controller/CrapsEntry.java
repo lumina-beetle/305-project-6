@@ -21,7 +21,7 @@ public class CrapsEntry
      *
      * @param theArgs command line arguments, which are ignored
      */
-    public static void main(String[] theArgs)
+    static void main(String[] theArgs)
     {
         CrapsController controller = new CrapsController();
 

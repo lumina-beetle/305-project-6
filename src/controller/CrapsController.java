@@ -10,7 +10,6 @@ import model.Dice;
 import model.GameProperties;
 import view.CrapsView;
 
-import javax.swing.*;
 import java.util.List;
 import java.util.Random;
 
@@ -27,13 +26,14 @@ public class CrapsController
     private static final int NUMBER_OF_DICE_SIDES = 6;
 
     /** The game being played. */
-    private CrapsGame myGame;
+    final private CrapsGame myGame;
+
+    /** The source of randomness shared by the dice. */
+    final private Random myRandom;
 
     /** The window showing the game. */
     private CrapsView myView;
 
-    /** The source of randomness shared by the dice. */
-    private Random myRandom;
 
 
     /**
@@ -59,9 +59,7 @@ public class CrapsController
         myView.addRollListener(myGame::playRound);
         myView.addPlayAgainListener(this::playAgain);
         myView.addSetBankListener(this::setBankHeld);
-        myView.addBetListener(amount -> {
-            myGame.tryAdjustBet(amount);
-        });
+        myView.addBetListener(myGame::adjustBetFromBank);
         myView.addResetListener(this::reset);
 
         wireGameListeners();
@@ -168,16 +166,5 @@ public class CrapsController
     {
         myGame.setBet(0);
         myView.playAnotherRound();
-    }
-
-    /**
-     * Does nothing yet. Bets are currently placed through
-     * {@link CrapsGame#tryAdjustBet(int)} from the view's bet listener.
-     *
-     * @param theAmountToAdd the amount to add to the bet
-     */
-    public void bet(int theAmountToAdd)
-    {
-
     }
 }

@@ -9,8 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Random;
-import java.util.random.RandomGenerator;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,9 +21,9 @@ class DiceTest
     @BeforeEach
     void setUp()
     {
-        RiggedRand rig1 = new RiggedRand(3);
-        RiggedRand rig2 = new RiggedRand(2);
-        RiggedRand rig3 = new RiggedRand(5);
+        RiggedRand rig1 = new RiggedRand(4);
+        RiggedRand rig2 = new RiggedRand(3);
+        RiggedRand rig3 = new RiggedRand(6);
         Dice dice1 = new Dice(DICE_SIZE, rig1);
         Dice dice2 = new Dice(DICE_SIZE, rig2);
         Dice dice3 = new Dice(DICE_SIZE, rig3);
@@ -42,7 +40,7 @@ class DiceTest
             RiggedRand rig = new RiggedRand(i);
             Dice dice = new Dice(DICE_SIZE, rig);
 
-            assertEquals(i + 1, dice.roll(), "Roll not equal to expected");
+            assertEquals(i, dice.roll(), "Roll not equal to expected");
         }
     }
 
