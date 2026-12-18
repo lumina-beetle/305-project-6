@@ -1,0 +1,43 @@
+Assignment name: Assignment 6
+TCSS 305 C: Programming Practicum, Winter 2026
+
+
+Name: Sergio Mijares
+UWNetID: smijar
+
+
+Assignment Overview:
+We've been tasked with making an entire application of our own that contains the game of craps! We needed to implement
+the rules, and adhere to the MVC model while doing so across the whole project, implementing the GUI, the data models
+behind the app, and the glue that connects the two together. A culmination of all the knowledge and work we've gone
+through this quarter.
+
+
+Technical Impression:
+I am not going to lie, I wrote a lot of this while I was in a bit of a fugue state and cannot remember a lot of how it
+felt writing this. But, I have learned through making this project that I quite dislike the way that Swing handles
+creating gui in general. Doing it the way that I did was tedious and arduous, and I'll admit that the way it's lai out
+is not exactly the best since at some point I was just wanting to be finished with JSwing for the quarter. That's my
+personal gripe, though, apart from the tedium and the arduous nature of laying out the GUI elements manually.
+
+Apart from the GUI aspect of the project, my main issue that I also had was writing and figuring out the best way to
+'glue' the parts from the model and the view together via the controller, which was something I had to take a while to
+think over so I could land on the solution that I have now with passing method references back and forth via the action
+and property listeners. Otherwise, it was just a lot of applying the same concepts and techniques we have been using
+for the past month or so specifically (in regard to GUI) to implement our game. Mostly tedious and time consuming,
+but to be fair I didn't really get creative with this project so that's likely my own fault!
+
+
+Unresolved problems in my submission:
+Only the tardiness, which I am under the presumption that despite this being the final project, the late policy in
+the syllabus still applies. I really hope it does, otherwise my birthday really screwed me over.
+
+Citations and Collaborations:
+Claude used ONLY for javadoc.
+Large amount of documentation read from https://docs.oracle.com/en/java/javase/27/docs/api/index.html and
+various subpages
+Some Stack Overflow pages referenced
+
+Extra Credit Attempted:
+
+Questions:
